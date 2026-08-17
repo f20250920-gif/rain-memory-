@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rain & Remembrance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-black: #0b0710;
+            --card-bg: rgba(22, 14, 33, 0.8);
+            --gulabi: #ff2a85;
+            --gulabi-glow: rgba(255, 42, 133, 0.45);
+            --purple-deep: #210936;
+            --purple-light: #9d4edd;
+            --text-white: #f8f9fa;
+            --text-muted: #b8a7ca;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-white);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .glow-1, .glow-2 {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(130px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .glow-1 {
+            width: 380px;
+            height: 380px;
+            background: var(--gulabi-glow);
+            top: -60px;
+            left: -60px;
+        }
+
+        .glow-2 {
+            width: 420px;
+            height: 420px;
+            background: rgba(157, 78, 221, 0.3);
+            bottom: -60px;
+            right: -60px;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 920px;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+        }
+
+        header {
+            text-align: center;
+        }
+
+        header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff 0%, var(--text-muted) 50%, var(--gulabi) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+            margin-bottom: 0.4rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Anime Scene Box */
+        .scene-card {
+            background: rgba(15, 9, 25, 0.75);
+            border: 1px solid rgba(255, 42, 133, 0.3);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), inset 0 0 15px rgba(255, 42, 133, 0.1);
+            position: relative;
+            height: 260px;
+        }
+
+        #romanticSceneCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .audio-player-card {
+            background: rgba(33, 9, 54, 0.7);
+            border: 1px solid var(--gulabi);
+            border-radius: 20px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            box-shadow: 0 0 20px rgba(255, 42, 133, 0.2);
+            backdrop-filter: blur(12px);
+        }
+
+        .track-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .track-icon {
+            font-size: 1.8rem;
+            color: var(--gulabi);
+            animation: pulse 2s infinite;
+        }
+
+        .track-details h3 {
+            font-size: 1rem;
+            color: var(--text-white);
+            font-family: 'Cinzel', serif;
+        }
+
+        .track-details p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .track-details a {
+            color: var(--gulabi);
+            text-decoration: none;
+            font-size: 0.75rem;
+        }
+
+        .track-details a:hover {
+            text-decoration: underline;
+        }
+
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .play-btn {
+            background: linear-gradient(135deg, var(--gulabi), var(--purple-light));
+            border: none;
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px var(--gulabi-glow);
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px var(--gulabi);
+        }
+
+        .equalizer {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 20px;
+        }
+
+        .eq-bar {
+            width: 3px;
+            background: var(--gulabi);
+            border-radius: 2px;
+            height: 5px;
+            transition: height 0.2s ease;
+        }
+
+        .playing .eq-bar:nth-child(1) { animation: eq 0.8s infinite ease-in-out alternate; }
+        .playing .eq-bar:nth-child(2) { animation: eq 1.2s infinite ease-in-out alternate 0.2s; }
+        .playing .eq-bar:nth-child(3) { animation: eq 0.6s infinite ease-in-out alternate 0.4s; }
+        .playing .eq-bar:nth-child(4) { animation: eq 1.0s infinite ease-in-out alternate 0.1s; }
+
+        @keyframes eq {
+            0% { height: 4px; }
+            100% { height: 20px; }
+        }
+
+        .controls-container {
+            display: flex;
+            gap: 10px;
+            max-width: 580px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .controls-container input {
+            flex: 1;
+            padding: 0.85rem 1.2rem;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 42, 133, 0.3);
+            background: rgba(22, 14, 33, 0.9);
+            color: var(--text-white);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .controls-container input:focus {
+            border-color: var(--gulabi);
+            box-shadow: 0 0 15px var(--gulabi-glow);
+        }
+
+        .btn-primary {
+            padding: 0.85rem 1.4rem;
+            border-radius: 14px;
+            border: 1px solid var(--gulabi);
+            background: linear-gradient(135deg, var(--gulabi), var(--purple-light));
+            color: var(--text-white);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 20px var(--gulabi-glow);
+        }
+
+        .btn-gps {
+            padding: 0.85rem 1rem;
+            border-radius: 14px;
+            border: 1px solid var(--purple-light);
+            background: rgba(33, 9, 54, 0.8);
+            color: var(--text-white);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-gps:hover {
+            border-color: var(--gulabi);
+            background: rgba(255, 42, 133, 0.2);
+            box-shadow: 0 0 15px var(--gulabi-glow);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 42, 133, 0.25);
+            border-radius: 24px;
+            padding: 1.8rem;
+            backdrop-filter: blur(18px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 42, 133, 0.6);
+            box-shadow: 0 15px 35px rgba(255, 42, 133, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.2rem;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header .icon {
+            font-size: 1.4rem;
+        }
+
+        .card-header h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.25rem;
+            letter-spacing: 1px;
+            color: var(--text-white);
+        }
+
+        .city-badge {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: rgba(255, 42, 133, 0.15);
+            border: 1px solid rgba(255, 42, 133, 0.3);
+            color: var(--gulabi);
+            font-weight: 500;
+        }
+
+        .rain-status-box {
+            text-align: center;
+            padding: 1rem 0;
+        }
+
+        .rain-chance {
+            font-size: 3.8rem;
+            font-weight: 700;
+            font-family: 'Cinzel', serif;
+            color: var(--text-white);
+            text-shadow: 0 0 25px var(--gulabi-glow);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .temp-display {
+            font-size: 1.1rem;
+            color: var(--purple-light);
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        .rain-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .measures-box {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        .measures-box strong {
+            color: var(--gulabi);
+        }
+
+        .time-display {
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            margin: 0.8rem 0 0.4rem;
+            color: var(--gulabi);
+            text-shadow: 0 0 15px rgba(255, 42, 133, 0.4);
+        }
+
+        .intensity-meter {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1.2rem 0;
+        }
+
+        .intensity-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--purple-light), var(--gulabi));
+            border-radius: 4px;
+            transition: width 0.8s ease;
+            box-shadow: 0 0 12px var(--gulabi);
+        }
+
+        .memory-quote {
+            font-style: italic;
+            color: var(--text-muted);
+            text-align: center;
+            min-height: 3.2rem;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timeline-card {
+            grid-column: 1 / -1;
+        }
+
+        .timeline-container {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 0.5rem 0 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--purple-light) transparent;
+        }
+
+        .timeline-node {
+            flex: 0 0 85px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+            padding: 1rem 0.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .timeline-node:hover, .timeline-node.active {
+            background: rgba(255, 42, 133, 0.15);
+            border-color: var(--gulabi);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(255, 42, 133, 0.2);
+        }
+
+        .node-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .node-icon {
+            font-size: 1.3rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .node-val {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-white);
+        }
+
+        .node-sub {
+            font-size: 0.7rem;
+            color: var(--gulabi);
+            margin-top: 2px;
+        }
+
+        .pulse-btn {
+            display: block;
+            width: 100%;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, var(--purple-deep), rgba(255, 42, 133, 0.35));
+            border: 1px solid var(--gulabi);
+            border-radius: 16px;
+            color: var(--text-white);
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 0.8rem;
+        }
+
+        .pulse-btn:hover {
+            background: linear-gradient(135deg, var(--gulabi), var(--purple-light));
+            box-shadow: 0 0 25px var(--gulabi-glow);
+            transform: scale(1.01);
+        }
+
+        .loading-text {
+            color: var(--gulabi);
+            font-style: italic;
+            animation: pulse 1.5s infinite;
+        }
+
+        #youtube-player-container {
+            position: absolute;
+            left: -9999px;
+            top: -9999px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        @media (max-width: 650px) {
+            header h1 { font-size: 2.1rem; }
+            .grid { grid-template-columns: 1fr; }
+            .controls-container { flex-wrap: wrap; }
+            .btn-primary { flex: 1; }
+            .audio-player-card { flex-direction: column; text-align: center; }
+            .track-info { flex-direction: column; }
+            .scene-card { height: 210px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bgCanvas"></canvas>
+    <div class="glow-1"></div>
+    <div class="glow-2"></div>
+
+    <div id="youtube-player-container">
+        <div id="yt-player"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Rain & Remembrance</h1>
+            <p>GPS Live Atmospheric Forecast & Emotional Memory Tracking</p>
+        </header>
+
+        <!-- Anime Style Animated Scene -->
+        <div class="scene-card">
+            <canvas id="romanticSceneCanvas"></canvas>
+        </div>
+
+        <!-- Audio Player Widget -->
+        <div class="audio-player-card">
+            <div class="track-info">
+                <span class="track-icon">💛</span>
+                <div class="track-details">
+                    <h3>Yellow — Coldplay</h3>
+                    <p>"Look at the stars, look how they shine for you..."</p>
+                    <a href="https://www.youtube.com/watch?v=yKNxeF4KMsY" target="_blank" rel="noopener">▶ Open Direct YouTube Song Link</a>
+                </div>
+            </div>
+            <div class="audio-controls">
+                <div class="equalizer" id="equalizer">
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                </div>
+                <button class="play-btn" id="playBtn" onclick="toggleAudio()">▶</button>
+            </div>
+        </div>
+
+        <!-- Search & GPS Controls -->
+        <div class="controls-container">
+            <input type="text" id="cityInput" placeholder="Enter city manually...">
+            <button class="btn-primary" onclick="searchCity()">Search</button>
+            <button class="btn-gps" onclick="getUserLocation()" title="Use Current GPS Location">📍 GPS</button>
+        </div>
+
+        <div class="grid">
+            <!-- Live Weather Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="icon">🌧️</span>
+                        <h2>Live Weather</h2>
+                    </div>
+                    <span class="city-badge" id="cityNameBadge">Locating...</span>
+                </div>
+                <div class="rain-status-box">
+                    <div class="rain-chance" id="rainPercent">--%</div>
+                    <div class="temp-display" id="tempDisplay">Temp: --°C | Humidity: --%</div>
+                    <div class="rain-desc" id="rainTiming">Acquiring GPS location...</div>
+                    <div class="measures-box" id="measuresBox">
+                        <strong>Suggested Measures:</strong> Fetching real-time atmospheric conditions...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Memory Peak Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="icon">💖</span>
+                        <h2>Remembrance Peak</h2>
+                    </div>
+                </div>
+                <div class="time-display" id="peakTime">--:--</div>
+                <div class="intensity-meter">
+                    <div class="intensity-fill" id="intensityFill"></div>
+                </div>
+                <div class="memory-quote" id="memoryQuote">
+                    "Select an hour below or tap GPS to align weather with memory."
+                </div>
+            </div>
+
+            <!-- 24-Hour Timeline Card -->
+            <div class="card timeline-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="icon">⏳</span>
+                        <h2>Today's Hourly Atmospheric Rhythm</h2>
+                    </div>
+                </div>
+                <div class="timeline-container" id="timelineContainer">
+                    <div class="loading-text">Requesting GPS satellite coordinates...</div>
+                </div>
+                <button class="pulse-btn" onclick="triggerHeartBurst()">Pulse Memory Wave</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- YouTube IFrame Player API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        // --- Global Mouse Position Tracking for Interactive Rain Wind ---
+        let mouseX = window.innerWidth / 2;
+        let targetWindX = 0; // Normalized wind direction (-1 to 1) based on mouse
+        let currentWindX = 0; // Smoothly interpolated wind value
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            // Map mouse X relative to screen width to a wind range of -12 to +12 pixels drift
+            targetWindX = ((e.clientX / window.innerWidth) - 0.5) * 24;
+        });
+
+        // --- YouTube Player Logic ---
+        let player;
+        let isPlayerReady = false;
+        let isPlaying = false;
+
+        const playBtn = document.getElementById('playBtn');
+        const equalizer = document.getElementById('equalizer');
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('yt-player', {
+                height: '0',
+                width: '0',
+                videoId: 'yKNxeF4KMsY',
+                playerVars: {
+                    'playsinline': 1,
+                    'controls': 0,
+                    'autoplay': 0,
+                    'loop': 1,
+                    'playlist': 'yKNxeF4KMsY'
+                },
+                events: {
+                    'onReady': () => { isPlayerReady = true; },
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function toggleAudio() {
+            if (!isPlayerReady) {
+                alert("YouTube Audio Engine is still loading. Please try again in 2 seconds.");
+                return;
+            }
+
+            if (!isPlaying) {
+                player.playVideo();
+                playBtn.innerText = '❚❚';
+                equalizer.classList.add('playing');
+                isPlaying = true;
+            } else {
+                player.pauseVideo();
+                playBtn.innerText = '▶';
+                equalizer.classList.remove('playing');
+                isPlaying = false;
+            }
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data === YT.PlayerState.ENDED) {
+                player.playVideo();
+            }
+        }
+
+        // --- Weather & GPS Logic ---
+        const memoryQuotes = [
+            "Late night shadows recall the gentle glow of her smile.",
+            "The world sleeps, but thoughts of her remain wide awake.",
+            "Dawn arrives cold, missing the warmth of her presence.",
+            "Morning coffee tastes a little less sweet without her.",
+            "The midday bustle distracts, yet she remains under it all.",
+            "Afternoon light tilts, casting long shadows of yesterday.",
+            "Sunset brings rain drops, each tap sounding like her name.",
+            "Dusk fades into deep purple; this is when the heart remembers her most."
+        ];
+
+        let hourlyDataStore = [];
+
+        function getUserLocation() {
+            document.getElementById('cityNameBadge').innerText = "Locating GPS...";
+            document.getElementById('rainTiming').innerText = "Acquiring GPS coordinates...";
+            document.getElementById('timelineContainer').innerHTML = `<div class="loading-text">Acquiring satellite lock...</div>`;
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        reverseGeocodeAndFetch(lat, lon);
+                    },
+                    (error) => {
+                        console.warn("GPS Access Denied:", error.message);
+                        document.getElementById('cityNameBadge').innerText = "Pilani (Default)";
+                        fetchWeatherByCoords(28.36, 75.60, "Pilani, RJ");
+                    },
+                    { timeout: 10000, enableHighAccuracy: true }
+                );
+            } else {
+                fetchWeatherByCoords(28.36, 75.60, "Pilani, RJ");
+            }
+        }
+
+        async function reverseGeocodeAndFetch(lat, lon) {
+            try {
+                const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${lat.toFixed(2)},${lon.toFixed(2)}&count=1&language=en&format=json`);
+                const data = await res.json();
+                
+                let locationName = "Your GPS Location";
+                if (data.results && data.results.length > 0) {
+                    locationName = `${data.results[0].name}${data.results[0].admin1 ? ', ' + data.results[0].admin1 : ''}`;
+                }
+                fetchWeatherByCoords(lat, lon, locationName);
+            } catch (err) {
+                fetchWeatherByCoords(lat, lon, "Your GPS Location");
+            }
+        }
+
+        async function fetchWeatherByCoords(lat, lon, displayName) {
+            try {
+                document.getElementById('cityNameBadge').innerText = displayName;
+
+                const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code&hourly=precipitation_probability,temperature_2m,relative_humidity_2m,weather_code&forecast_days=1&timezone=auto`);
+                const weatherData = await weatherRes.json();
+
+                processWeatherData(weatherData);
+            } catch (error) {
+                console.error("API Error:", error);
+                document.getElementById('rainTiming').innerText = "Unable to connect to weather network.";
+            }
+        }
+
+        async function searchCity() {
+            const cityName = document.getElementById('cityInput').value.trim();
+            if (!cityName) return;
+
+            try {
+                document.getElementById('cityNameBadge').innerText = "Searching...";
+                const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=en&format=json`);
+                const geoData = await geoRes.json();
+
+                if (!geoData.results || geoData.results.length === 0) {
+                    alert("City not found. Please try another location.");
+                    return;
+                }
+
+                const location = geoData.results[0];
+                const displayName = `${location.name}${location.admin1 ? ', ' + location.admin1 : ''}`;
+                fetchWeatherByCoords(location.latitude, location.longitude, displayName);
+
+            } catch (err) {
+                alert("Error searching city.");
+            }
+        }
+
+        function processWeatherData(data) {
+            const currentTemp = data.current.temperature_2m;
+            const currentHumidity = data.current.relative_humidity_2m;
+            const currentPrecip = data.current.precipitation;
+            
+            const hourlyTime = data.hourly.time;
+            const hourlyProb = data.hourly.precipitation_probability;
+            const hourlyTemp = data.hourly.temperature_2m;
+
+            document.getElementById('tempDisplay').innerText = `Temp: ${currentTemp}°C | Humidity: ${currentHumidity}%`;
+
+            let measuresText = "";
+            if (currentHumidity > 70 && currentTemp > 30) {
+                measuresText = "High humidity & warmth increase sensible heat. Stay hydrated with electrolytes and wear breathable cotton fabrics.";
+            } else if (currentPrecip > 0 || Math.max(...hourlyProb) > 50) {
+                measuresText = "Rain expected today. Carry an umbrella, drive carefully on wet roads, and keep moisture-sensitive items protected.";
+            } else if (currentTemp > 35) {
+                measuresText = "Peak daytime heat detected. Limit heavy outdoor labor during afternoon hours and seek shade.";
+            } else {
+                measuresText = "Pleasant weather conditions. Ideal for outdoor walks or enjoying evening hours.";
+            }
+            document.getElementById('measuresBox').innerHTML = `<strong>Suggested Measures:</strong> ${measuresText}`;
+
+            hourlyDataStore = [];
+            for (let i = 0; i < 24; i += 3) {
+                const timeStr = hourlyTime[i] ? hourlyTime[i].split('T')[1].substring(0, 5) : `${i}:00`;
+                const rainProb = hourlyProb[i] !== undefined ? hourlyProb[i] : 10;
+                const hourNum = parseInt(timeStr.split(':')[0]);
+                
+                const nightBoost = (hourNum >= 21 || hourNum <= 4) ? 35 : 10;
+                const memoryScore = Math.min(100, Math.max(30, Math.round(rainProb * 0.5 + nightBoost + 25)));
+                const quoteIndex = Math.floor((i / 24) * memoryQuotes.length);
+
+                hourlyDataStore.push({
+                    hour: timeStr,
+                    rain: rainProb,
+                    temp: hourlyTemp[i],
+                    memory: memoryScore,
+                    quote: memoryQuotes[quoteIndex]
+                });
+            }
+
+            renderTimeline();
+            selectTimeNode(hourlyDataStore.length - 1);
+        }
+
+        function renderTimeline() {
+            const container = document.getElementById('timelineContainer');
+            container.innerHTML = '';
+
+            hourlyDataStore.forEach((item, index) => {
+                const node = document.createElement('div');
+                node.className = `timeline-node`;
+                node.onclick = () => selectTimeNode(index);
+
+                const icon = item.rain > 50 ? '🌧️' : (item.rain > 20 ? '⛅' : '🌙');
+
+                node.innerHTML = `
+                    <div class="node-time">${item.hour}</div>
+                    <div class="node-icon">${icon}</div>
+                    <div class="node-val">${item.rain}% Rain</div>
+                    <div class="node-sub">${item.memory}% Heart</div>
+                `;
+                container.appendChild(node);
+            });
+        }
+
+        function selectTimeNode(index) {
+            document.querySelectorAll('.timeline-node').forEach((n, i) => {
+                n.classList.toggle('active', i === index);
+            });
+
+            const data = hourlyDataStore[index];
+            if (!data) return;
+
+            document.getElementById('rainPercent').innerText = `${data.rain}%`;
+            document.getElementById('rainTiming').innerText = data.rain > 50 
+                ? `Rainfall probability peaks around ${data.hour} (${data.temp}°C)` 
+                : `Low chance of rain near ${data.hour} (${data.temp}°C)`;
+
+            document.getElementById('peakTime').innerText = data.hour;
+            document.getElementById('intensityFill').style.width = `${data.memory}%`;
+            document.getElementById('memoryQuote').innerText = `"${data.quote}"`;
+        }
+
+        document.getElementById('cityInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchCity();
+        });
+
+        getUserLocation();
+
+        // --- Background Particle Animation ---
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        class Drop {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * (width + 400) - 200;
+                this.y = Math.random() * -height;
+                this.speed = 5 + Math.random() * 7;
+                this.len = 12 + Math.random() * 18;
+                this.opacity = 0.15 + Math.random() * 0.35;
+            }
+            update() {
+                this.y += this.speed;
+                this.x += currentWindX * 0.6; // Rain slants with mouse position
+
+                if (this.y > height || this.x < -200 || this.x > width + 200) {
+                    this.reset();
+                }
+            }
+            draw() {
+                ctx.strokeStyle = `rgba(157, 78, 221, ${this.opacity})`;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x + currentWindX * 0.8, this.y + this.len);
+                ctx.stroke();
+            }
+        }
+
+        class HeartParticle {
+            constructor(x, y) {
+                this.x = x || Math.random() * width;
+                this.y = y || height + 20;
+                this.size = 8 + Math.random() * 12;
+                this.speedY = 0.5 + Math.random() * 1.5;
+                this.speedX = (Math.random() - 0.5) * 1;
+                this.opacity = 0.2 + Math.random() * 0.6;
+            }
+            update() {
+                this.y -= this.speedY;
+                this.x += this.speedX + currentWindX * 0.1;
+                if (this.y < -20) this.y = height + 20;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(255, 42, 133, ${this.opacity})`;
+                ctx.font = `${this.size}px serif`;
+                ctx.fillText('♥', this.x, this.y);
+            }
+        }
+
+        const drops = Array.from({ length: 80 }, () => new Drop());
+        const hearts = Array.from({ length: 18 }, () => new HeartParticle());
+
+        function triggerHeartBurst() {
+            for (let i = 0; i < 15; i++) {
+                hearts.push(new HeartParticle(width / 2 + (Math.random() - 0.5) * 250, height / 2));
+            }
+        }
+
+        function animateBg() {
+            // Smoothly interpolate wind toward mouse offset
+            currentWindX += (targetWindX - currentWindX) * 0.05;
+
+            ctx.clearRect(0, 0, width, height);
+            drops.forEach(d => { d.update(); d.draw(); });
+            hearts.forEach((h, index) => {
+                h.update();
+                h.draw();
+                if (h.y < -20 && hearts.length > 25) hearts.splice(index, 1);
+            });
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+
+        // --- Realistic Anime Style Scene Canvas ---
+        const sceneCanvas = document.getElementById('romanticSceneCanvas');
+        const sCtx = sceneCanvas.getContext('2d');
+
+        function resizeScene() {
+            sceneCanvas.width = sceneCanvas.parentElement.clientWidth;
+            sceneCanvas.height = sceneCanvas.parentElement.clientHeight;
+        }
+        window.addEventListener('resize', resizeScene);
+        resizeScene();
+
+        let sceneRain = Array.from({ length: 70 }, () => ({
+            x: Math.random() * 1000 - 100,
+            y: Math.random() * 300,
+            s: 6 + Math.random() * 5,
+            l: 16 + Math.random() * 12
+        }));
+
+        function drawAnimeScene() {
+            const w = sceneCanvas.width;
+            const h = sceneCanvas.height;
+            sCtx.clearRect(0, 0, w, h);
+
+            // Deep Evening Anime Sky
+            const skyGrad = sCtx.createLinearGradient(0, 0, 0, h);
+            skyGrad.addColorStop(0, '#0c0716');
+            skyGrad.addColorStop(0.6, '#1a0b2e');
+            skyGrad.addColorStop(1, '#2c0e3e');
+            sCtx.fillStyle = skyGrad;
+            sCtx.fillRect(0, 0, w, h);
+
+            // Anime Distant City Lights Glow
+            for (let i = 0; i < 12; i++) {
+                sCtx.fillStyle = `rgba(255, 42, 133, ${0.05 + (i % 3) * 0.03})`;
+                sCtx.fillRect(w * 0.05 + i * 70, h - 80, 45, 60);
+            }
+
+            // Warm Street Light Glow (Makoto Shinkai Vibe)
+            const lampX = w * 0.82;
+            const lampY = h * 0.32;
+            const lampGlow = sCtx.createRadialGradient(lampX, lampY, 2, lampX, lampY, 140);
+            lampGlow.addColorStop(0, 'rgba(255, 225, 160, 0.6)');
+            lampGlow.addColorStop(0.4, 'rgba(255, 120, 180, 0.2)');
+            lampGlow.addColorStop(1, 'rgba(0,0,0,0)');
+            sCtx.fillStyle = lampGlow;
+            sCtx.beginPath();
+            sCtx.arc(lampX, lampY, 140, 0, Math.PI * 2);
+            sCtx.fill();
+
+            // Street Post
+            sCtx.strokeStyle = '#28133b';
+            sCtx.lineWidth = 5;
+            sCtx.beginPath();
+            sCtx.moveTo(lampX, h - 20);
+            sCtx.lineTo(lampX, lampY);
+            sCtx.stroke();
+
+            // Lamp Bulb
+            sCtx.fillStyle = '#fff4cc';
+            sCtx.beginPath();
+            sCtx.arc(lampX, lampY, 7, 0, Math.PI * 2);
+            sCtx.fill();
+
+            // Ground & Wet Puddle Reflections
+            sCtx.fillStyle = '#12081d';
+            sCtx.fillRect(0, h - 30, w, 30);
+
+            const puddleGrad = sCtx.createLinearGradient(w * 0.3, h - 25, w * 0.7, h - 5);
+            puddleGrad.addColorStop(0, 'rgba(255, 42, 133, 0.15)');
+            puddleGrad.addColorStop(1, 'rgba(157, 78, 221, 0.2)');
+            sCtx.fillStyle = puddleGrad;
+            sCtx.beginPath();
+            sCtx.ellipse(w * 0.5, h - 15, 160, 10, 0, 0, Math.PI * 2);
+            sCtx.fill();
+
+            // Bench
+            const benchX = w * 0.38;
+            const benchY = h - 65;
+            const benchW = 140;
+
+            sCtx.fillStyle = '#ff2a85';
+            sCtx.shadowColor = '#ff2a85';
+            sCtx.shadowBlur = 12;
+            sCtx.fillRect(benchX, benchY, benchW, 6);
+            sCtx.fillRect(benchX + 5, benchY - 22, benchW - 10, 5);
+            sCtx.shadowBlur = 0;
+
+            sCtx.fillStyle = '#4c2e6b';
+            sCtx.fillRect(benchX + 15, benchY, 5, 35);
+            sCtx.fillRect(benchX + benchW - 20, benchY, 5, 35);
+
+            // --- Detailed Anime Couple Silhouettes ---
+            const cx = benchX + benchW / 2;
+
+            // Boy (Anime Spiky Hair, Leaning Forward, Arms on Knees)
+            sCtx.fillStyle = '#cfb2ec';
+            
+            // Boy Head & Anime Hair Spikes
+            sCtx.beginPath();
+            sCtx.arc(cx - 22, benchY - 38, 9, 0, Math.PI * 2);
+            sCtx.fill();
+            sCtx.beginPath();
+            sCtx.moveTo(cx - 31, benchY - 42);
+            sCtx.lineTo(cx - 24, benchY - 49);
+            sCtx.lineTo(cx - 18, benchY - 42);
+            sCtx.lineTo(cx - 12, benchY - 46);
+            sCtx.lineTo(cx - 15, benchY - 37);
+            sCtx.fill();
+
+            // Boy Body Silhouette
+            sCtx.beginPath();
+            sCtx.moveTo(cx - 30, benchY - 28);
+            sCtx.lineTo(cx - 12, benchY - 28);
+            sCtx.lineTo(cx - 8, benchY);
+            sCtx.lineTo(cx - 34, benchY);
+            sCtx.closePath();
+            sCtx.fill();
+
+            // Girl (Long Anime Hair, Leaning Head Gently on Boy's Shoulder)
+            sCtx.fillStyle = '#ff8cb9';
+
+            // Girl Head
+            sCtx.beginPath();
+            sCtx.arc(cx, benchY - 34, 8, 0, Math.PI * 2);
+            sCtx.fill();
+
+            // Long Flowing Hair (Reacts to Mouse Wind Direction)
+            sCtx.beginPath();
+            sCtx.moveTo(cx - 4, benchY - 38);
+            sCtx.quadraticCurveTo(cx + 12 + currentWindX * 0.5, benchY - 20, cx + 18 + currentWindX * 0.6, benchY + 5);
+            sCtx.lineTo(cx + 6, benchY + 5);
+            sCtx.quadraticCurveTo(cx + 2, benchY - 20, cx - 8, benchY - 32);
+            sCtx.closePath();
+            sCtx.fill();
+
+            // Girl Dress Silhouette
+            sCtx.beginPath();
+            sCtx.moveTo(cx - 8, benchY - 26);
+            sCtx.lineTo(cx + 10, benchY - 26);
+            sCtx.lineTo(cx + 18, benchY);
+            sCtx.lineTo(cx - 4, benchY);
+            sCtx.closePath();
+            sCtx.fill();
+
+            // Umbrella Shared Overhead (Tilts with Wind)
+            const umbX = cx - 8 + currentWindX * 0.3;
+            const umbY = benchY - 62;
+
+            sCtx.strokeStyle = '#e0c3fc';
+            sCtx.lineWidth = 2.5;
+            sCtx.beginPath();
+            sCtx.moveTo(umbX, umbY);
+            sCtx.lineTo(cx - 10, benchY - 18);
+            sCtx.stroke();
+
+            // Umbrella Canopy
+            const umbGrad = sCtx.createLinearGradient(umbX - 45, umbY, umbX + 45, umbY);
+            umbGrad.addColorStop(0, '#ff2a85');
+            umbGrad.addColorStop(0.5, '#b5179e');
+            umbGrad.addColorStop(1, '#7209b7');
+            sCtx.fillStyle = umbGrad;
+
+            sCtx.shadowColor = '#ff2a85';
+            sCtx.shadowBlur = 15;
+            sCtx.beginPath();
+            sCtx.arc(umbX, umbY, 44, Math.PI, 0);
+            sCtx.closePath();
+            sCtx.fill();
+            sCtx.shadowBlur = 0;
+
+            // Interactive Rain Lines in Scene driven by Mouse Position
+            sCtx.strokeStyle = 'rgba(216, 180, 226, 0.45)';
+            sCtx.lineWidth = 1.2;
+            sceneRain.forEach(p => {
+                p.y += p.s;
+                p.x += currentWindX * 0.45; // Dynamic slant matching mouse wind
+
+                if (p.y > h - 20) {
+                    p.y = -10;
+                    p.x = Math.random() * (w + 200) - 100;
+                }
+                if (p.x < -100) p.x = w + 100;
+                if (p.x > w + 100) p.x = -100;
+
+                sCtx.beginPath();
+                sCtx.moveTo(p.x, p.y);
+                sCtx.lineTo(p.x + currentWindX * 0.6, p.y + p.l);
+                sCtx.stroke();
+            });
+
+            requestAnimationFrame(drawAnimeScene);
+        }
+        drawAnimeScene();
+    </script>
+</body>
+</html>
